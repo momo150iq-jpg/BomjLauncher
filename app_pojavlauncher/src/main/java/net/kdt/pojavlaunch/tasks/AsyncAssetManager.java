@@ -68,6 +68,10 @@ public class AsyncAssetManager {
 
                 Tools.copyAssetFile(ctx, "launcher_profiles.json", Tools.DIR_GAME_NEW, false);
                 Tools.copyAssetFile(ctx,"resolv.conf",Tools.DIR_DATA, false);
+                // BomjLauncher: pre-seed the BomjPvP server (l.bomjpvp.top) into the
+                // multiplayer list on first launch. overwrite=false keeps the user's
+                // own server list intact on subsequent launches.
+                Tools.copyAssetFile(ctx, "servers.dat", Tools.DIR_GAME_NEW, false);
             } catch (IOException e) {
                 Log.e("AsyncAssetManager", "Failed to unpack critical components !");
             }
