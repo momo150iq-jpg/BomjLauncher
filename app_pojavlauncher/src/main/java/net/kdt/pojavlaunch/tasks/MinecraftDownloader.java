@@ -516,9 +516,10 @@ public class MinecraftDownloader {
         }
         
         private void downloadFile() throws Exception {
-            if(isLocalProfile){
-                throw new RuntimeException("Download failed. Please make sure you are logged in with a Microsoft Account.");
-            }
+            // BomjLauncher: upstream PojavLauncher refuses to download game files when
+            // signed in with an offline (local) account. Minecraft's version/asset/library
+            // files are served publicly by Mojang and require no authentication, so we allow
+            // downloading offline to support offline-only testing.
 
             try {
                 DownloadUtils.ensureSha1(mTargetPath, mTargetSha1, () -> {
