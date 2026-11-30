@@ -1175,7 +1175,7 @@ static const char* const operator_vec_glsl_strs[] = {
 	"equal",
 	"notEqual",
 };
-STATIC_ASSERT(ARRAY_SIZE(operator_vec_glsl_strs) == (ir_binop_nequal - ir_binop_less + 1));
+static_assert(ARRAY_SIZE(operator_vec_glsl_strs) == (ir_binop_nequal - ir_binop_less + 1), "vec op table mismatch");
 
 static bool is_binop_func_like(ir_expression_operation op, const glsl_type* type)
 {
