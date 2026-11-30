@@ -209,12 +209,13 @@ public class GameRunner {
                 switchRendererIfSupported(ltwSupported, ltw, gameRenderer, instance, activity, R.string.compat_sodium_not_supported);
             }
 
-            // Switch renderer to LTW when running 1.21.5
+            // Switch renderer to LTW when running 1.21.5+
             if(!isGl4esCompatible(versionInfo) && isGl4es) {
                 switchRendererIfSupported(ltwSupported, ltw, gameRenderer, instance, activity, R.string.compat_version_not_supported);
             }
         }
 
+        renderer = gameRenderer.getCurrentRenderer();
         boolean isLtw = renderer instanceof GLESRenderSpec.LTWRenderSpec;
 
         if(isLtw && checkRenderDistance(versionInfo, gamedir)) {

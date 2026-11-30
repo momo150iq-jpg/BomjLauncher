@@ -137,13 +137,15 @@ public class Instances {
     }
 
     /**
-     * Create a new instance intended for first-time launcher users.
+     * Create a new instance intended for first-time launcher users (Minecraft 26.3 by default).
      */
     private static void createFirstTimeInstance() throws IOException {
-        internalCreateInstance((instance)-> {
+        Instance mc263 = internalCreateInstance((instance)-> {
+            instance.name = "Minecraft 26.3";
             instance.sharedData = true;
-            instance.versionId = "1.12.2";
-        }, null);
+            instance.versionId = "26.3";
+        }, "mc-26.3");
+        setSelectedInstance(mc263);
     }
 
     /**

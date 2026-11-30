@@ -41,9 +41,36 @@ public class NewJREUtil {
         MultiRTUtils.writeLastUpdateTime(internalRuntime.name, System.currentTimeMillis() / 1000L);
     }
 
+    private static String tryUnpackBundledAssetRuntime(AssetManager assetManager, InternalRuntime internalRuntime) {
+        if (assetManager == null) return null;
+        try {
+            String bundledVersion = Tools.read(assetManager.open(internalRuntime.path + "/version"));
+            if (bundledVersion == null) return null;
+            String platformBinFile = "bin-" + archAsString(Tools.DEVICE_ARCHITECTURE) + ".tar.xz";
+            MultiRTUtils.installRuntimeNamedBinpack(
+                    assetManager.open(internalRuntime.path + "/universal.tar.xz"),
+                    assetManager.open(internalRuntime.path + "/" + platformBinFile),
+                    internalRuntime.name,
+                    bundledVersion
+            );
+            MultiRTUtils.postPrepare(internalRuntime.name);
+            MultiRTUtils.forceReread(internalRuntime.name);
+            return bundledVersion;
+        } catch (IOException ignored) {
+            return null;
+        }
+    }
+
     private static void checkInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime) throws RuntimeSelectionException {
         String remote_runtime_version;
         String installed_runtime_version = MultiRTUtils.readInternalRuntimeVersion(internalRuntime.name);
+        if (installed_runtime_version == null) {
+            installed_runtime_version = tryUnpackBundledAssetRuntime(assetManager, internalRuntime);
+            if (installed_runtime_version != null) {
+                writeLastUpdateTime(internalRuntime);
+                return;
+            }
+        }
         if(installed_runtime_version != null && checkLastUpdateTime(internalRuntime)) return;
         try {
             remote_runtime_version = getRemoteRuntimeVersion(internalRuntime);

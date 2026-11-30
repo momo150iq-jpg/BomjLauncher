@@ -2,17 +2,13 @@ package com.kdt.mcgui;
 
 import android.content.Context;
 import android.content.res.Resources;
-import android.content.res.TypedArray;
+import android.graphics.Color;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.res.ResourcesCompat;
-
 
 import git.artdeell.mojo.R;
 
@@ -29,21 +25,22 @@ public class LauncherMenuButton extends ExtendedButton {
         setSettings();
     }
 
-
     /** Set style stuff */
     private void setSettings(){
         Resources resources = getContext().getResources();
 
-        int padding = resources.getDimensionPixelSize(R.dimen._22sdp);
+        int padding = resources.getDimensionPixelSize(R.dimen._14sdp);
         setCompoundDrawablePadding(padding);
-        setPaddingRelative(padding, 0, 0, 0);
-        setGravity(Gravity.CENTER_VERTICAL);
+        setPaddingRelative(padding, 0, padding, 0);
+        setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        setAllCaps(false);
+        setTextColor(Color.parseColor("#F3F7F9"));
 
-        setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimensionPixelSize(R.dimen._12ssp));
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimensionPixelSize(R.dimen._11ssp));
 
         // Set drawable size
         int[] sizes = getExtendedViewData().getSizeCompounds();
-        sizes[0] = resources.getDimensionPixelSize(R.dimen._30sdp);
+        sizes[0] = resources.getDimensionPixelSize(R.dimen._22sdp);
         getExtendedViewData().setSizeCompounds(sizes);
         postProcessDrawables();
     }

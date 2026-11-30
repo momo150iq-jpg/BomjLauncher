@@ -78,9 +78,24 @@ public class FolderProvider extends DocumentsProvider {
         Document.COLUMN_SIZE
     };
 
+    private boolean ensureInitialized() {
+        if (BASE_DIR != null) return true;
+        if (getContext() != null && Tools.checkStorageRoot(getContext())) {
+            Tools.initStorageConstants(getContext());
+            if (Tools.DIR_GAME_HOME != null) {
+                BASE_DIR = new File(Tools.DIR_GAME_HOME);
+                mContentResolver = getContext().getContentResolver();
+                mStorageProviderAuthortiy = getContext().getString(R.string.storageProviderAuthorities);
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public Cursor queryRoots(String[] projection) {
         final MatrixCursor result = new MatrixCursor(projection != null ? projection : DEFAULT_ROOT_PROJECTION);
+        if (!ensureInitialized()) return result;
         final String applicationName = getContext().getString(R.string.app_short_name);
 
         String summary = BuildConfig.VERSION_NAME;

@@ -11,6 +11,7 @@ import android.util.Log;
 import com.kdt.mcgui.ProgressLayout;
 
 import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.multirt.MultiRTUtils;
 
 import org.apache.commons.io.FileUtils;
@@ -27,35 +28,38 @@ public class AsyncAssetManager {
     private AsyncAssetManager(){}
 
     /**
-     * Attempt to install the java 8 runtime, if necessary
+     * Attempt to install bundled Java runtimes (Java 8 & Java 25 for MC 26.3), if necessary
      * @param am App context
      */
     public static void unpackRuntime(AssetManager am) {
-        /* Check if JRE is included */
+        unpackBundledRuntime(am, "components/jre", "Internal", 8);
+        unpackBundledRuntime(am, "components/jre-25", "Internal-25", 25);
+    }
+
+    private static void unpackBundledRuntime(AssetManager am, String assetDir, String runtimeName, int majorVersion) {
         String rt_version = null;
-        String current_rt_version = MultiRTUtils.readInternalRuntimeVersion("Internal");
+        String current_rt_version = MultiRTUtils.readInternalRuntimeVersion(runtimeName);
         try {
-            rt_version = Tools.read(am.open("components/jre/version"));
+            rt_version = Tools.read(am.open(assetDir + "/version"));
         } catch (IOException e) {
-            Log.e("JREAuto", "JRE was not included on this APK.", e);
+            Log.i("JREAuto", runtimeName + " was not bundled in this APK.");
+            return;
         }
-        String exactJREName = MultiRTUtils.getExactJreName(8);
-        if(current_rt_version == null && exactJREName != null && !exactJREName.equals("Internal")/*this clause is for when the internal runtime is goofed*/) return;
+        String exactJREName = MultiRTUtils.getExactJreName(majorVersion);
+        if(current_rt_version == null && exactJREName != null && !exactJREName.equals(runtimeName)) return;
         if(rt_version == null) return;
         if(rt_version.equals(current_rt_version)) return;
 
-        // Install the runtime in an async manner, hope for the best
         String finalRt_version = rt_version;
         sExecutorService.execute(() -> {
-
             try {
                 MultiRTUtils.installRuntimeNamedBinpack(
-                        am.open("components/jre/universal.tar.xz"),
-                        am.open("components/jre/bin-" + archAsString(Tools.DEVICE_ARCHITECTURE) + ".tar.xz"),
-                        "Internal", finalRt_version);
-                MultiRTUtils.postPrepare("Internal");
-            }catch (IOException e) {
-                Log.e("JREAuto", "Internal JRE unpack failed", e);
+                        am.open(assetDir + "/universal.tar.xz"),
+                        am.open(assetDir + "/bin-" + archAsString(Tools.DEVICE_ARCHITECTURE) + ".tar.xz"),
+                        runtimeName, finalRt_version);
+                MultiRTUtils.postPrepare(runtimeName);
+            } catch (IOException e) {
+                Log.e("JREAuto", runtimeName + " unpack failed", e);
             }
         });
     }
@@ -67,7 +71,11 @@ public class AsyncAssetManager {
             try {
                 Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, false);
                 Tools.copyAssetFile(ctx, "launcher_profiles.json", Tools.DIR_GAME_NEW, false);
-                Tools.copyAssetFile(ctx,"resolv.conf",Tools.DIR_DATA, false);
+                Tools.copyAssetFile(ctx, "resolv.conf", Tools.DIR_DATA, false);
+                Tools.copyAssetFile(ctx, "servers.dat", Tools.DIR_GAME_NEW, false);
+                if (Instances.SHARED_DATA_DIRECTORY.exists() || Instances.SHARED_DATA_DIRECTORY.mkdirs()) {
+                    Tools.copyAssetFile(ctx, "servers.dat", Instances.SHARED_DATA_DIRECTORY.getAbsolutePath(), false);
+                }
             } catch (IOException e) {
                 Log.e("AsyncAssetManager", "Failed to unpack critical components !");
             }
@@ -150,6 +158,7 @@ public class AsyncAssetManager {
         try {
             String gameDirPath = gamedir.getAbsolutePath();
             Tools.copyAssetFile(context, "options.txt", gameDirPath, false);
+            Tools.copyAssetFile(context, "servers.dat", gameDirPath, false);
         }catch (IOException e) {
             Tools.showError(context, e);
         }
