@@ -21,7 +21,7 @@ jobs:
           submodules: recursive
           fetch-depth: 5
 
-      - name: Extract Mesa 26.3.0 & OpenLTW native libraries
+      - name: Extract Mesa 26.3.0 native libraries
         run: |
           wget -q -O upstream-release.apk \
             https://github.com/MojoLauncher/MojoLauncher/releases/download/nightly/MojoLauncher-release.apk || \
@@ -29,7 +29,6 @@ jobs:
             https://github.com/MojoLauncher/MojoLauncher/releases/download/justicia-h1/MojoLauncher-release.apk
           mkdir -p extracted_natives
           unzip -q -o upstream-release.apk \
-            "lib/*/libltw.so" \
             "lib/*/libEGL_mesa.so" \
             "lib/*/libgallium_dri.so" \
             "lib/*/libdrm.so" \

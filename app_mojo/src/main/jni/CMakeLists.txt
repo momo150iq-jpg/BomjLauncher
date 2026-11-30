@@ -5,6 +5,10 @@ cmake_minimum_required(VERSION 3.22.1)
 
 add_subdirectory(mojoexec)
 
+# ------ OpenLTW (patched highp samplers & vector comparisons) ------
+
+add_subdirectory(ltw)
+
 # ------   GLFW   ------
 
 set(GLFW_BUILD_WAYLAND  OFF CACHE BOOL "" FORCE)
